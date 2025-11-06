@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat Rosa</title>
+    <style>
+        /* ======== ESTILO GERAL ======== */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #fff;
+            color: #333;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        h2 {
+            text-align: center;
+            background: linear-gradient(135deg, #ff567e, #f8b2c2);
+            color: #fff;
+            padding: 16px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* ======== ÁREA DO CHAT ======== */
+        #chat-log {
+            border: 1px solid #f5c6d0;
+            height: 320px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #fff5f7;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        #chat-log div {
+            background: #ffe6ed;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            max-width: 80%;
+        }
+
+        /* ======== CONTROLES ======== */
+        #chat-controls {
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #f3cad2;
+            padding: 12px;
+            background: #fff;
+        }
+
+        input[type="text"] {
+            padding: 10px 12px;
+            border: 1px solid #f3cad2;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #f28ca3;
+            box-shadow: 0 0 4px rgba(242, 140, 163, 0.3);
+        }
+
+        button {
+            background: #f28ca3;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #e26f8d;
+        }
+
+        /* ======== SCROLLBAR PERSONALIZADA ======== */
+        #chat-log::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-log::-webkit-scrollbar-thumb {
+            background: #b349f0;
+            border-radius: 4px;
+        }
+        #chat-log::-webkit-scrollbar-track {
+            background: #ffe6ed;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h2>Chat : {{ room_name }}</h2>
+        <div id="chat-log"></div>
+        <div id="chat-controls">
+            <input id="username" type="text" placeholder="Seu nome">
+            <input id="chat-message-input" type="text" placeholder="Digite sua mensagem...">
+            <button id="chat-message-submit">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        const roomName = "{{ room_name }}";
+        const chatSocket = new WebSocket("ws://" + window.location.host + "/ws/chat/" + roomName + "/");
+
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const log = document.querySelector("#chat-log");
+            const message = document.createElement("div");
+            message.textContent = `${data.username}: ${data.message}`;
+            log.appendChild(message);
+            log.scrollTop = log.scrollHeight;
+        };
+
+        document.querySelector("#chat-message-submit").onclick = function() {
+            const messageInput = document.querySelector("#chat-message-input");
+            const usernameInput = document.querySelector("#username");
+            const message = messageInput.value.trim();
+            const username = usernameInput.value.trim() || "Anônimo";
+
+            if (message) {
+                chatSocket.send(JSON.stringify({ "message": message, "username": username }));
+                messageInput.value = "";
+            }
+        };
+    </script>
+</body>
+</html>
